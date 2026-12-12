@@ -1,50 +1,50 @@
-\# Müşteri Kaybı Tahmini: Veritabanı ve Makine Öğrenmesi Entegrasyonu
+# Müşteri Kaybı Tahmini: Veritabanı ve Makine Öğrenmesi Entegrasyonu
 
+Bu proje, PostgreSQL veritabanı ile Random Forest makine öğrenmesi modelini çift yönlü bir veri akışıyla birleştirir. Veriler SQL sorgularıyla veritabanından okunur, model tahminleri ve performans metrikleri yeniden veritabanına yazılır ve sonuçlar Streamlit arayüzünde gösterilir.
 
+Veri seti: IBM Telco Customer Churn (7.043 müşteri, 21 sütun).
 
-PostgreSQL veritabanı ile Random Forest modelini çift yönlü bir veri akışıyla birleştiren bir projedir. Veriler SQL ile okunur، tahminler ve metrikler yeniden veritabanına yazılır، ve sonuçlar Streamlit arayüzünde gösterilir.
+## Gereksinimler
 
+- Docker Desktop (Docker 29.0.1 ve Compose v2.40.3 ile test edilmiştir)
+- Python 3.13.2
+- Git
 
+## Kurulum (Windows Komut İstemi)
 
-Veri seti: IBM Telco Customer Churn (7.043 müşteri، 21 sütun).
+    git clone https://github.com/HMA06/Veritaban.git CustomerChurnProject
+    cd CustomerChurnProject
+    python -m venv .venv
+    .venv\Scripts\activate
+    python -m pip install -r requirements.txt
+    docker compose up -d
+    mkdir data\raw
+    curl.exe -L "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv" -o "data\raw\Telco-Customer-Churn.csv"
+    python create_tables.py
+    python import_data.py
+    python train_model.py
+    streamlit run dashboard\app.py
 
+Arayüz http://localhost:8501 adresinde açılır.
 
+Not: import_data.py yalnızca bir kez çalıştırılmalıdır. Tekrar çalıştırılması customer_id çakışma hatasına neden olur.
 
-\## Kurulum
+## Dosyalar
 
+| Dosya | Görevi |
+|---|---|
+| docker-compose.yml | PostgreSQL 16 konteynerini çalıştırır (yerel port 5433) |
+| create_tables.py | customers, predictions ve model_metrics tablolarını oluşturur |
+| import_data.py | CSV verisini customers tablosuna aktarır |
+| train_model.py | SQL ile veri çeker, Random Forest eğitir, sonuçları veritabanına yazar |
+| dashboard/app.py | Streamlit arayüzü: istatistikler, grafikler ve yeni müşteri tahmini |
+| benchmark_index.py | İndeksin sorgu süresine etkisini ölçer |
+| benchmark_structure.py | İlişkisel tablo ile JSONB yapısını karşılaştırır |
 
+## Güvenlik Notu
 
-1\. Sanal ortam: `python -m venv .venv` ثم `.venv\\Scripts\\activate`
+Veritabanı bilgileri yalnızca yerel geliştirme için kodun içinde yazılmıştır. Gerçek bir ortamda bu bilgiler ortam değişkenlerinde tutulmalıdır.
 
-2\. Kütüphaneler: `python -m pip install -r requirements.txt`
+## Lisans
 
-3\. Veritabanı: `docker compose up -d`
-
-4\. Veri: `data\\raw\\Telco-Customer-Churn.csv` ملفه من مستودع IBM
-
-5\. `python create\_tables.py`
-
-6\. `python import\_data.py` (مرة وحدة فقط)
-
-7\. `python train\_model.py`
-
-8\. `streamlit run dashboard\\app.py`
-
-
-
-\## Dosyalar
-
-
-
-\- `docker-compose.yml`: PostgreSQL 16 (المنفذ 5433)
-
-\- `create\_tables.py`: إنشاء الجداول
-
-\- `import\_data.py`: استيراد CSV
-
-\- `train\_model.py`: تدريب Random Forest وحفظ النتائج
-
-\- `dashboard/app.py`: واجهة Streamlit
-
-\- `benchmark\_index.py` و`benchmark\_structure.py`: قياسات الأداء
-
+Bu proje akademik ödev kapsamında hazırlanmıştır.
